@@ -1,0 +1,24 @@
+Phase 1 me hum Google Sign-In banayenge. Pehle flow samajh lo, phir files ek-ek karke likhte hain.
+
+Google login ka flow
+1. User "Sign in with Google" button dabata hai (React)
+2. Google popup khulta hai, user account choose karta hai
+3. Google React ko ek signed token (ID token / JWT) deta hai
+4. React ye token backend ko bhejta hai
+5. Backend Google se verify karta hai ki token asli hai
+6. Backend token se email/name nikalta hai, user DB me find ya create karta hai
+7. Backend apna JWT banakar httpOnly cookie me set karta hai
+8. Ab user logged in hai, aage ki requests me cookie jaati hai
+
+Important: Frontend pe bharosa nahi karte. "Main Mayank hoon" frontend bol sakta hai, isliye backend har baar Google se token verify karta hai. Ye is flow ka sabse important concept hai.
+
+Step 1: Google Cloud Console setup
+console.cloud.google.com pe jao, New Project banao (interviewiq)
+APIs & Services → OAuth consent screen → User type: External → app name, support email daalo → save
+Isi screen pe Test users me apna Gmail add karo (Testing mode me sirf wahi login kar paate hain)
+Credentials → Create Credentials → OAuth client ID → type: Web application
+Authorized JavaScript origins me daalo: http://localhost:5173
+Create karo aur Client ID copy kar lo
+
+
+thenk project make
