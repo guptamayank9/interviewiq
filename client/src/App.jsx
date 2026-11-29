@@ -5,7 +5,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import NewInterview from './pages/NewInterview';
-
+import InterviewRoom from './pages/InterviewRoom';
 
 const App = () => {
   return (
@@ -25,7 +25,16 @@ const App = () => {
             element= {<ProtectedRoute>
                        <NewInterview/>
                     </ProtectedRoute>
-            }/>      
+            }/>
+      <Route 
+      path='/interview/:id'
+      element = {
+        <ProtectedRoute>
+          <InterviewRoom/>
+        </ProtectedRoute>
+      }
+
+      />            
 
 
       

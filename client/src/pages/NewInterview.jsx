@@ -15,44 +15,43 @@ import PageShell from "../components/PageShell";
 import AppNavbar from "../components/AppNavbar";
 import GlassCard from "../components/GlassCard";
 import Reveal from "../components/Reveal";
+import RoleStep from "../components/RoleStep";
 
-// TODO 
+// TODO
 
-const MAX_SIZE = 5 *1024 * 1024 //5MB(BYTES)
-
-
-
-
+const MAX_SIZE = 5 * 1024 * 1024; //5MB(BYTES)
 
 const stepLabels = ["Resume", "Role", "Interview"];
 
 const NewInterview = () => {
   // ============ TODO 1: STATE (abhi sirf dummy values hain) ============
-  const [file, setFile] = useState(null);
-   // user ki chuni hui file
-  const [dragging, setDragging] = useState(false);
-   // file drag karke upar laayi gayi hai ya nahi
-  const [uploading, setUploading] = useState(false);
-   // upload chal raha hai ya nahi
 
-  const [error,setError] = useState(""); // error message
+  const [step, setStep] = useState(1);
+  const [file, setFile] = useState(null);
+  // user ki chuni hui file
+  const [dragging, setDragging] = useState(false);
+  // file drag karke upar laayi gayi hai ya nahi
+  const [uploading, setUploading] = useState(false);
+  // upload chal raha hai ya nahi
+
+  const [error, setError] = useState(""); // error message
 
   const [resume, setResume] = useState(null);
-   // upload hone ke baad server ka jawab
+  // upload hone ke baad server ka jawab
 
   const inputRef = useRef(null); // hidden file input ka reference
 
   // ============ TODO 2-6: FUNCTIONS (abhi khaali hain) ============
-  const selectFile = (selected) =>{
-    if(!selected) return;
+  const selectFile = (selected) => {
+    if (!selected) return;
 
-    if(selected.type !== 'application/pdf'){
-        setError("Only PDF files are allowed");
-        return;
+    if (selected.type !== "application/pdf") {
+      setError("Only PDF files are allowed");
+      return;
     }
-    if(selected.size > MAX_SIZE){
-        setError("File is too large (max 5 MB");
-        return;
+    if (selected.size > MAX_SIZE) {
+      setError("File is too large (max 5 MB");
+      return;
     }
     setError("");
     setFile(selected);
@@ -86,26 +85,23 @@ const NewInterview = () => {
     e.stopPropagation();
     setFile(null);
     setError("");
-
   };
 
   const handleUpload = async () => {
-    if(!file) return;
+    if (!file) return;
     setUploading(true);
     setError("");
 
     try {
-        const formData = new FormData();
-        formData.append("resume", file);
+      const formData = new FormData();
+      formData.append("resume", file);
 
-        const res = await api.post("/resumes", formData);
-        setResume(res.data.resume);
-        
+      const res = await api.post("/resumes", formData);
+      setResume(res.data.resume);
     } catch (error) {
-        
-        error.respone?.data?.message || "Something went wrong. Please try again."
-    }finally{
-        setUploading(false);
+      error.respone?.data?.message || "Something went wrong. Please try again.";
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -116,11 +112,12 @@ const NewInterview = () => {
   };
 
   //sirf phlei baar chlega jb page openhoga
-  useEffect(()=>{
-    api.get('/resumes/latest')
-    .then((res)=> setResume(res.data.resume))
-    .catch(()=>{});
-  },[]);
+  useEffect(() => {
+    api
+      .get("/resumes/latest")
+      .then((res) => setResume(res.data.resume))
+      .catch(() => {});
+  }, []);
   // ====================== DESIGN (isko mat chhedna) ======================
   return (
     <PageShell>
@@ -141,9 +138,11 @@ const NewInterview = () => {
             <div key={label} className="flex items-center gap-3">
               <span
                 className={`px-4 py-1.5 rounded-full border ${
-                  i === 0
+                  i === step - 1
                     ? "border-brand bg-brand/20 text-white"
-                    : "border-white/10 text-white/40"
+                    : i < step - 1
+                      ? "border-brand/40 text-white/70"
+                      : "border-white/10 text-white/40"
                 }`}
               >
                 {i + 1}. {label}
@@ -154,19 +153,30 @@ const NewInterview = () => {
             </div>
           ))}
         </div>
-
         <Reveal>
           <h1 className="mt-6 text-3xl md:text-5xl font-medium">
-            Upload your <span className="text-brand-light">resume</span>
+            {step === 1 ? (
+              <>
+                Upload your <span className="text-brand-light">resume</span>
+              </>
+            ) : (
+              <>
+                Choose your <span className="text-brand-light">role</span>
+              </>
+            )}
           </h1>
           <p className="mt-3 text-white/60 text-lg">
-            We'll read it to create questions tailored to you. PDF only, up to 5 MB.
+            {step === 1
+              ? "We'll read it to create questions tailored to you. PDF only, up to 5 MB."
+              : "Tell us what you're aiming for and we'll build your question set."}
           </p>
         </Reveal>
 
         <Reveal delay={0.1} className="mt-10">
           <GlassCard className="p-6 md:p-10">
-            {!resume ? (
+            {step === 2 ? (
+              <RoleStep onBack={() => setStep(1)} />
+            ) : !resume ? (
               <>
                 {/* Hidden input, dropzone click pe ye khulta hai */}
                 <input
@@ -212,7 +222,11 @@ const NewInterview = () => {
                     <>
                       <motion.div
                         animate={{ y: [0, -8, 0] }}
-                        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                        transition={{
+                          duration: 2.5,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
                         className="inline-flex w-16 h-16 items-center justify-center rounded-full bg-brand/20"
                       >
                         <UploadCloud className="w-8 h-8 text-brand-light" />
@@ -220,7 +234,9 @@ const NewInterview = () => {
                       <p className="mt-5 text-xl font-medium">
                         Drag & drop your resume here
                       </p>
-                      <p className="mt-2 text-white/50">or click to browse your files</p>
+                      <p className="mt-2 text-white/50">
+                        or click to browse your files
+                      </p>
                     </>
                   )}
                 </div>
@@ -272,7 +288,9 @@ const NewInterview = () => {
                 <div className="mt-6 grid grid-cols-3 gap-4 text-center">
                   <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                     <p className="text-sm text-white/50">File</p>
-                    <p className="mt-1 font-medium truncate">{resume.fileName}</p>
+                    <p className="mt-1 font-medium truncate">
+                      {resume.fileName}
+                    </p>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                     <p className="text-sm text-white/50">Pages</p>
@@ -284,7 +302,9 @@ const NewInterview = () => {
                   </div>
                 </div>
 
-                <p className="mt-6 text-sm text-white/50">Text we extracted (preview)</p>
+                <p className="mt-6 text-sm text-white/50">
+                  Text we extracted (preview)
+                </p>
                 <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-white/60 whitespace-pre-wrap">
                   {resume.preview}
                 </div>
@@ -296,9 +316,13 @@ const NewInterview = () => {
                   >
                     Upload a different resume
                   </button>
-                  <span className="flex-1 px-6 py-3 rounded-full border border-white/10 text-white/40 text-center">
-                    Role selection coming next
-                  </span>
+
+                  <button
+                    onClick={() => setStep(2)}
+                    className="flex-1 px-6 py-3 rounded-full font-medium text-white bg-linear-to-b from-brand-light to-brand-dark shadow-lg shadow-brand/40 cursor-pointer"
+                  >
+                    Continue
+                  </button>
                 </div>
               </motion.div>
             )}

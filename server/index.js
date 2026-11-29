@@ -5,6 +5,12 @@ const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 const authRoutes = require('./src/routes/authRoutes');
 const resumeRoutes = require('./src/routes/resumeRoutes');
+const interviewRoutes = require('./src/routes/interviewRoutes');
+
+
+
+
+
 const app = express();
 
 
@@ -27,6 +33,7 @@ app.get('/api/health', (req, res)=>{
 
 app.use('/api/auth', authRoutes);
 app.use('/api/resumes', resumeRoutes);
+app.use('/api/interviews', interviewRoutes);
 
 
 

@@ -27,6 +27,7 @@ thenk project make
 Phase	Kya banega	Backend	Frontend
 2	Resume upload	multer + pdf-parse, Resume model, POST /api/resumes	Upload page (drag & drop), role select
 3	Questions	Gemini service, Interview model, POST /api/interviews	Loading state, questions list
+
 4	Interview screen	POST /api/interviews/:id/answers	Mic recording, live transcript, next question
 5	Scoring	Gemini se 5-dimension score + feedback	Per-answer feedback card
 6	Report	Overall score, GET /api/interviews, stats	Report page, dashboard me real numbers

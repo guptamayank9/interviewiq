@@ -11,8 +11,14 @@
   --color-brand-dark: #5b3fd9;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
 html {
   scroll-behavior: smooth;
+    color-scheme: dark;
 }
 
 body {
