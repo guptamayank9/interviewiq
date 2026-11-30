@@ -6,6 +6,7 @@ import PageShell from "../components/PageShell";
 import AppNavbar from "../components/AppNavbar";
 import GlassCard from "../components/GlassCard";
 import Reveal from "../components/Reveal";
+import GradientButton from "../components/GradientButton";
 
 const categoryLabels = {
   technical: "Technical",
@@ -30,11 +31,11 @@ const InterviewRoom = () => {
       .get(`/interviews/${id}`)
       .then((res) => setInterview(res.data.interview))
       .catch((err) =>
-        setError(err.response?.data?.message || "Failed to load interview")
+        setError(err.response?.data?.message || "Failed to load interview"),
       )
       .finally(() => setLoading(false));
   }, [id]);
-    return (
+  return (
     <PageShell>
       <AppNavbar />
 
@@ -65,7 +66,8 @@ const InterviewRoom = () => {
                 {interview.level} · {interview.questions.length} questions
               </p>
               <h1 className="mt-2 text-3xl md:text-5xl font-medium">
-                {interview.role} <span className="text-brand-light">interview</span>
+                {interview.role}{" "}
+                <span className="text-brand-light">interview</span>
               </h1>
               <p className="mt-3 text-white/60 text-lg">
                 Here are the questions the AI prepared from your resume.
@@ -93,9 +95,9 @@ const InterviewRoom = () => {
             </div>
 
             <div className="mt-10 text-center">
-              <span className="inline-block px-8 py-4 rounded-full border border-white/10 text-white/40">
-                Voice interview coming next
-              </span>
+              <GradientButton to={`/interview/${interview._id}/live`}>
+                Start interview
+              </GradientButton>
             </div>
           </>
         )}

@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import NewInterview from './pages/NewInterview';
 import InterviewRoom from './pages/InterviewRoom';
+import InterviewLive from './pages/InterviewLive';
 
 const App = () => {
   return (
@@ -34,7 +35,16 @@ const App = () => {
         </ProtectedRoute>
       }
 
-      />            
+      />    
+
+      <Route
+      path='/interview/:id/live'
+      element={
+        <ProtectedRoute>
+          <InterviewLive/>
+        </ProtectedRoute>
+      }
+      />        
 
 
       
