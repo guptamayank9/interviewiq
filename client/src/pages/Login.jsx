@@ -38,7 +38,7 @@ const Login = () => {
           </div>
 
           <h1 className="mt-8 text-3xl font-medium">
-            Welcome <span className="text-brand-light">back</span>
+            Welcome, <span className="text-brand-light">Future hire</span>
           </h1>
           <p className="mt-3 text-white/60">
             Practice mock interviews with AI.

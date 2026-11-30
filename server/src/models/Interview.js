@@ -45,6 +45,15 @@ const interviewSchema = new mongoose.Schema(
             type:Number,
             default:null
         },
+        summary:{
+            overview:String,
+            strengths:[String],
+            weakness:[String],
+        },
+        scoredAt:{
+            type:Date,
+            default:null
+        },
 
     },
     {timestamps: true}

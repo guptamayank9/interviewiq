@@ -10,10 +10,10 @@ const useSpeechRecognition = (onFinal) => {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState("");
+  const [debug, setDebug] = useState("idle");
 
   const supported = Boolean(SpeechRecognition);
 
-  // Callback ka latest version hamesha ref me rakho
   useEffect(() => {
     onFinalRef.current = onFinal;
   }, [onFinal]);
@@ -25,6 +25,10 @@ const useSpeechRecognition = (onFinal) => {
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = "en-IN";
+
+    ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend"].forEach(
+      (name) => recognition.addEventListener(name, () => setDebug(name))
+    );
 
     recognition.onresult = (event) => {
       let interimText = "";
@@ -39,9 +43,11 @@ const useSpeechRecognition = (onFinal) => {
       }
 
       setInterim(interimText);
+      setDebug("got text");
     };
 
     recognition.onerror = (event) => {
+      setDebug(`error: ${event.error}`);
       if (event.error === "aborted") return;
 
       const messages = {
@@ -54,32 +60,16 @@ const useSpeechRecognition = (onFinal) => {
         "audio-capture": "No microphone was found on this device.",
         network:
           "Voice input needs an internet connection. If you use a VPN or the Brave browser, try Chrome without it.",
-        "language-not-supported":
-          "This language isn't supported for voice input.",
+        "language-not-supported": "This language isn't supported for voice input.",
       };
-      setError(
-        messages[event.error] || "Voice input failed. Please try again.",
-      );
+      setError(messages[event.error] || "Voice input failed. Please try again.");
     };
 
     recognition.onend = () => {
       setListening(false);
       setInterim("");
+      setDebug((d) => (d.startsWith("error") ? d : "ended"));
     };
-
-    [
-      "start",
-      "audiostart",
-      "soundstart",
-      "speechstart",
-      "speechend",
-      "end",
-    ].forEach((name) =>
-      recognition.addEventListener(name, () => console.log("[mic]", name)),
-    );
-    recognition.addEventListener("error", (e) =>
-      console.log("[mic] error:", e.error),
-    );
 
     recognitionRef.current = recognition;
 
@@ -92,8 +82,8 @@ const useSpeechRecognition = (onFinal) => {
     try {
       recognitionRef.current.start();
       setListening(true);
-    } catch {
-      // already started
+    } catch (e) {
+      setDebug(`start failed: ${e.message}`);
     }
   };
 
@@ -101,7 +91,7 @@ const useSpeechRecognition = (onFinal) => {
     recognitionRef.current?.stop();
   };
 
-  return { supported, listening, interim, error, start, stop };
+  return { supported, listening, interim, error, debug, start, stop };
 };
 
 export default useSpeechRecognition;

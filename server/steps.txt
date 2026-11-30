@@ -32,3 +32,14 @@ Phase	Kya banega	Backend	Frontend
 5	Scoring	Gemini se 5-dimension score + feedback	Per-answer feedback card
 6	Report	Overall score, GET /api/interviews, stats	Report page, dashboard me real numbers
 7	Deploy	Render + env setup
+
+
+
+Phasese 4 me interview screen banegi: ek ek question, mic se bolna, live transcript, aur har answer DB me save. Browser ki Web Speech API use hogi, Gemini ki zarurat nahi.
+
+Phase 5 me AI har answer ko score karega. Backend me ek hi Gemini call se saare 8 answers score honge (sasta aur tez), aur frontend me ek Report page banega jahan score dikhe.
+
+8 answers (DB) → Gemini (rubric ke saath) → har answer ka 5-dimension score + feedback → MongoDB → Report page
+
+
+npm i recharts

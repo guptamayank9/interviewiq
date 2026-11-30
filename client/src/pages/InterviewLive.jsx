@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Mic,
@@ -31,9 +31,13 @@ const InterviewLive = () => {
   const [submitError, setSubmitError] = useState("");
   const startedAtRef = useRef(Date.now());
 
+  const navigate = useNavigate();
+  const [scoring, setScoring] = useState(false);
+  const [scoreError, setScoreError] = useState("");
+
   // Mic se jo pakka text aaye, answer me jodo
   const handleFinal = (text) => {
-    setAnswer((prev) => (prev ? `${prev} ${text}` : text));
+    setAnswer((prev) => (prev ? `${prev} ${text}` : text).slice(0, 500));
   };
 
   const {
@@ -41,6 +45,7 @@ const InterviewLive = () => {
     listening,
     interim,
     error: micError,
+    debug,
     start,
     stop,
   } = useSpeechRecognition(handleFinal);
@@ -53,16 +58,16 @@ const InterviewLive = () => {
         const { interview, answers } = res.data;
         const answeredIds = new Set(answers.map((a) => a.question));
         const firstPending = interview.questions.findIndex(
-          (q) => !answeredIds.has(q._id)
+          (q) => !answeredIds.has(q._id),
         );
 
         setInterview(interview);
         setCurrent(
-          firstPending === -1 ? interview.questions.length : firstPending
+          firstPending === -1 ? interview.questions.length : firstPending,
         );
       })
       .catch((err) =>
-        setLoadError(err.response?.data?.message || "Failed to load interview")
+        setLoadError(err.response?.data?.message || "Failed to load interview"),
       )
       .finally(() => setLoading(false));
   }, [id]);
@@ -107,13 +112,30 @@ const InterviewLive = () => {
       setCurrent((c) => c + 1);
     } catch (err) {
       setSubmitError(
-        err.response?.data?.message || "Something went wrong. Please try again."
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
       );
     } finally {
       setSubmitting(false);
     }
   };
-    return (
+
+  const handleGetReport = async () => {
+    setScoring(true);
+    setScoreError("");
+
+    try {
+      await api.post(`/interviews/${id}/score`);
+      navigate(`/interview/${id}/report`);
+    } catch (err) {
+      setScoreError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
+      setScoring(false);
+    }
+  };
+  return (
     <PageShell>
       <AppNavbar />
 
@@ -149,8 +171,23 @@ const InterviewLive = () => {
                 Interview <span className="text-brand-light">complete</span>
               </h1>
               <p className="mt-3 text-white/60">
-                All {total} answers are saved. Scoring comes in the next update.
+                All {total} answers are saved. Let the AI score them and build
+                your report.
               </p>
+
+              <AnimatePresence>
+                {scoreError && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-6 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-left text-red-300"
+                  >
+                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <p>{scoreError}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
                 <Link
@@ -159,10 +196,33 @@ const InterviewLive = () => {
                 >
                   Back to dashboard
                 </Link>
-                <span className="px-6 py-3 rounded-full border border-white/10 text-white/40">
-                  AI scoring coming next
-                </span>
+
+                <motion.button
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={handleGetReport}
+                  disabled={scoring}
+                  className="flex items-center justify-center gap-3 px-8 py-3 rounded-full font-medium text-white bg-linear-to-b from-brand-light to-brand-dark shadow-lg shadow-brand/40 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {scoring ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Scoring your answers...
+                    </>
+                  ) : interview.scoredAt ? (
+                    "View report"
+                  ) : (
+                    "Get my report"
+                  )}
+                </motion.button>
               </div>
+
+              {scoring && (
+                <p className="mt-4 text-sm text-white/50">
+                  The AI is reading all your answers. This can take a few
+                  seconds.
+                </p>
+              )}
             </GlassCard>
           </motion.div>
         )}
@@ -249,8 +309,11 @@ const InterviewLive = () => {
                 {!supported
                   ? "Typing mode"
                   : listening
-                  ? "Listening... speak your answer"
-                  : "Tap the mic and start speaking"}
+                    ? "Listening... speak your answer"
+                    : "Tap the mic and start speaking"}
+              </p>
+              <p className="mt-1 text-center text-xs text-white/30">
+                mic status: {debug}
               </p>
 
               <AnimatePresence>
@@ -284,7 +347,9 @@ const InterviewLive = () => {
               />
               <div className="mt-1 flex justify-between text-sm">
                 <span className="text-white/40 italic truncate">{interim}</span>
-                <span className="text-white/40 shrink-0">{answer.length}/500</span>
+                <span className="text-white/40 shrink-0">
+                  {answer.length}/500
+                </span>
               </div>
             </div>
 

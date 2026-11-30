@@ -1,0 +1,38 @@
+.driver-popover {
+  background: #0d0d1a;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+}
+.driver-popover-title {
+  color: #a78bfa;
+  font-size: 18px;
+}
+.driver-popover-description {
+  color: rgba(255, 255, 255, 0.7);
+}
+.driver-popover-progress-text {
+  color: rgba(255, 255, 255, 0.4);
+}
+.driver-popover-next-btn,
+.driver-popover-done-btn {
+  background: #7c5cf6;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  text-shadow: none;
+}
+.driver-popover-prev-btn {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 8px 18px;
+  text-shadow: none;
+}
+.driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: #0d0d1a; }
+.driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: #0d0d1a; }
+.driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: #0d0d1a; }
+.driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: #0d0d1a; }

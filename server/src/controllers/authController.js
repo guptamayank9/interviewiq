@@ -45,7 +45,7 @@ const googleLogin = async (req, res) => {
     const user = await User.findOneAndUpdate(
         {googleId: sub},
         {email, name, picture},
-        {new: true, upsert: true, setDefaultsOnInsert: true}
+        { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
 
 
